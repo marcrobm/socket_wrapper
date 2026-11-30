@@ -83,9 +83,9 @@ namespace socket_wrapper {
     }
 
     ConditionalBufferedStream::~ConditionalBufferedStream() {
-        for(auto x : buffer_event_handlers){::close(x.fd);}
         stream.stopReads(); // results worker thread stopping
         worker.join();
+        for(auto x : buffer_event_handlers){::close(x.fd);} // after the worker stopped, as it writes to them
     }
 
     std::vector<char> ConditionalBufferedStream::read(int condition_fd) {

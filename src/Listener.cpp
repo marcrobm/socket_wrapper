@@ -116,6 +116,7 @@ namespace socket_wrapper {
     ListenerBase::~ListenerBase() noexcept {
         // std::cout << "stopping to listen" << std::endl;
         stopAccepting();
+        ::close(listener_end_fd);
         // std::cout << "closed listener socket, destructor end" << std::endl;
     }
 
@@ -230,6 +231,7 @@ namespace socket_wrapper {
 
     Listener::~Listener() noexcept {
         stopAccepting();
+        ::close(listener_end_fd);
     }
 
     int Listener::getFdForPoll() {

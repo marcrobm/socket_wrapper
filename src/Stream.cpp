@@ -27,7 +27,7 @@ namespace socket_wrapper {
 
         stream_file_descriptor = stream_to_assign.stream_file_descriptor;
         stream_to_assign.stream_file_descriptor = kInvalidSocketFdMarker;
-        stop_all_operations_event_fd.store(stream_to_assign.stop_all_operations_event_fd.load());
+        stop_all_operations_event_fd.store(stream_to_assign.stop_all_operations_event_fd.exchange(kInvalidSocketFdMarker));
         return *this;
     }
 
@@ -39,7 +39,7 @@ namespace socket_wrapper {
             stream_file_descriptor = src.stream_file_descriptor;
             src.stream_file_descriptor = kInvalidSocketFdMarker;
         }
-        stop_all_operations_event_fd.store(src.stop_all_operations_event_fd.load());
+        stop_all_operations_event_fd.store(src.stop_all_operations_event_fd.exchange(kInvalidSocketFdMarker));
     }
 
     Stream::~Stream() noexcept {
@@ -54,6 +54,7 @@ namespace socket_wrapper {
             std::terminate();
             // throw SocketException(SocketException::Type::SOCKET_CLOSE, errno); // terminates, most likely logic error
         }
+        ::close(stop_all_operations_event_fd);
     }
 
     size_t Stream::read(char *buffer, size_t max_bytes_to_read, size_t min_bytes_to_read, int timeout_ms) {
